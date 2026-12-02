@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NeonDiskStudio.App.Views.FormatWizardView">
+  <ScrollViewer>
+    <StackPanel Spacing="14" Margin="26,22,26,26" MaxWidth="640">
+      <TextBlock Text="USB quick-format wizard" Classes="h1" />
+      <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                 Text="Three safe steps. Quick format resets the file tables in seconds; full format rewrites every sector and takes much longer. Nothing runs until you confirm." />
+      <Border Classes="neon-card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="1 · Target volume" Classes="h2" />
+          <ComboBox x:Name="VolumeBox" MinWidth="280" PlaceholderText="Choose a volume…" />
+          <TextBlock x:Name="VolumeInfo" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+      <Border Classes="neon-card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="2 · File system &amp; label" Classes="h2" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ComboBox x:Name="FsBox" SelectedIndex="2" MinWidth="140">
+              <ComboBoxItem Content="FAT32" />
+              <ComboBoxItem Content="exFAT" />
+              <ComboBoxItem Content="NTFS" />
+              <ComboBoxItem Content="ReFS" />
+            </ComboBox>
+            <TextBox x:Name="LabelBox" Watermark="Label, e.g. MY-USB" MinWidth="200" />
+          </StackPanel>
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                     Text="FAT32: max 4 GB files, best compatibility. exFAT: large files, USB/SD cards. NTFS: Windows drives, permissions. ReFS: only where Windows and the device support it — otherwise the format will fail with an explanatory error." />
+        </StackPanel>
+      </Border>
+      <Border Classes="neon-card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="3 · Format depth" Classes="h2" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="⚡ Quick format" Classes="primary" x:Name="QuickBtn" />
+            <Button Content="Full format (slow)" Classes="danger" x:Name="FullBtn" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

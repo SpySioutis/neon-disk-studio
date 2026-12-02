@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NeonDiskStudio.App.Views.InspectorView">
+  <ScrollViewer>
+    <StackPanel Spacing="14" Margin="26,22,26,26">
+      <TextBlock Text="Disk inspector" Classes="h1" />
+      <TextBlock x:Name="HintText" Classes="muted" FontSize="12"
+                 Text="Select a disk on the Dashboard to inspect it here." />
+      <Border Classes="neon-card" x:Name="DetailCard" IsVisible="False">
+        <StackPanel Spacing="10">
+          <TextBlock x:Name="TitleText" Classes="h2" />
+          <TextBlock x:Name="MetaText" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          <TextBlock Text="Partitions" FontWeight="SemiBold" Margin="0,6,0,0" />
+          <ListBox x:Name="PartList" MaxHeight="260" />
+          <TextBlock Text="Disk actions" FontWeight="SemiBold" Margin="0,6,0,0" />
+          <WrapPanel Orientation="Horizontal">
+            <Button Content="Bring online" Classes="ghost" Margin="0,0,8,8" x:Name="BtnOnline" />
+            <Button Content="Take offline" Classes="ghost" Margin="0,0,8,8" x:Name="BtnOffline" />
+            <Button Content="Clear read-only" Classes="ghost" Margin="0,0,8,8" x:Name="BtnClearRo" />
+            <Button Content="Set read-only" Classes="ghost" Margin="0,0,8,8" x:Name="BtnSetRo" />
+            <Button Content="Copy details" Classes="ghost" Margin="0,0,8,8" x:Name="BtnCopy" />
+            <Button Content="Convert to GPT" Classes="ghost" Margin="0,0,8,8" x:Name="BtnGpt" />
+            <Button Content="Convert to MBR" Classes="ghost" Margin="0,0,8,8" x:Name="BtnMbr" />
+            <Button Content="Clean (remove partitions)" Classes="danger" Margin="0,0,8,8" x:Name="BtnClean" />
+            <Button Content="CLEAN ALL (zero disk)" Classes="danger" Margin="0,0,8,8" x:Name="BtnCleanAll" />
+          </WrapPanel>
+          <StackPanel x:Name="InitRow" Orientation="Horizontal" Spacing="8" IsVisible="False" Margin="0,2,0,0">
+            <TextBlock Text="This disk needs initialization:" VerticalAlignment="Center" FontWeight="SemiBold" />
+            <Button Content="Initialize as GPT" Classes="primary" x:Name="BtnInitGpt" />
+            <Button Content="Initialize as MBR" Classes="ghost" x:Name="BtnInitMbr" />
+          </StackPanel>
+          <TextBlock Text="Partition actions (select a partition above)" FontWeight="SemiBold" Margin="0,6,0,0" />
+          <WrapPanel Orientation="Horizontal">
+            <Button Content="New partition…" Classes="primary" Margin="0,0,8,8" x:Name="BtnNewPart" />
+            <Button Content="Extend (use free space)" Classes="ghost" Margin="0,0,8,8" x:Name="BtnExtend" />
+            <Button Content="Shrink…" Classes="ghost" Margin="0,0,8,8" x:Name="BtnShrink" />
+            <Button Content="Delete partition" Classes="danger" Margin="0,0,8,8" x:Name="BtnDelPart" />
+            <Button Content="Assign drive letter…" Classes="ghost" Margin="0,0,8,8" x:Name="BtnAssign" />
+            <Button Content="Remove drive letter" Classes="ghost" Margin="0,0,8,8" x:Name="BtnUnletter" />
+            <Button Content="Mark active (MBR)" Classes="ghost" Margin="0,0,8,8" x:Name="BtnActive" />
+          </WrapPanel>
+          <TextBlock x:Name="PrivText" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

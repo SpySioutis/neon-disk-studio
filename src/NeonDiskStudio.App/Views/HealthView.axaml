@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NeonDiskStudio.App.Views.HealthView">
+  <ScrollViewer>
+    <StackPanel Spacing="14" Margin="26,22,26,26">
+      <TextBlock Text="Device health" Classes="h1" />
+      <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                 Text="SMART counters come straight from Windows (MSStorageDriver + reliability counters). Anything the device does not report is shown as “not reported” — never invented." />
+      <Border Classes="neon-card" x:Name="Card" IsVisible="False">
+        <StackPanel Spacing="8">
+          <TextBlock x:Name="TitleText" Classes="h2" />
+          <TextBlock x:Name="StatusText" FontWeight="SemiBold" />
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" x:Name="Grid">
+            <TextBlock Text="Temperature" Classes="muted" Grid.Row="0" Margin="0,0,18,4" />
+            <TextBlock x:Name="TempText" Grid.Row="0" Grid.Column="1" />
+            <TextBlock Text="Power-on hours" Classes="muted" Grid.Row="1" Margin="0,0,18,4" />
+            <TextBlock x:Name="PohText" Grid.Row="1" Grid.Column="1" />
+            <TextBlock Text="Power cycles" Classes="muted" Grid.Row="2" Margin="0,0,18,4" />
+            <TextBlock x:Name="CycText" Grid.Row="2" Grid.Column="1" />
+            <TextBlock Text="Wear level" Classes="muted" Grid.Row="3" Margin="0,0,18,4" />
+            <TextBlock x:Name="WearText" Grid.Row="3" Grid.Column="1" />
+            <TextBlock Text="Failure predicted" Classes="muted" Grid.Row="4" Margin="0,0,18,4" />
+            <TextBlock x:Name="FailText" Grid.Row="4" Grid.Column="1" />
+            <TextBlock Text="Note" Classes="muted" Grid.Row="5" Margin="0,0,18,4" />
+            <TextBlock x:Name="NoteText" Grid.Row="5" Grid.Column="1" TextWrapping="Wrap" />
+          </Grid>
+          <Button Content="Refresh health" Classes="ghost" x:Name="RefreshBtn" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+      <TextBlock x:Name="HintText" Classes="muted" Text="Select a disk on the Dashboard first." />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

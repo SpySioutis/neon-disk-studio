@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:NeonDiskStudio.App.Controls"
+             x:Class="NeonDiskStudio.App.Views.DashboardView">
+  <ScrollViewer>
+    <StackPanel Spacing="4" Margin="26,22,26,26">
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+        <StackPanel Spacing="2">
+          <TextBlock Text="Storage devices" Classes="h1" />
+          <TextBlock x:Name="BackendText" Classes="muted" FontSize="12" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="primary" Content="⟳  Rescan hardware" x:Name="RescanBtn" VerticalAlignment="Center" />
+      </Grid>
+      <TextBlock x:Name="EmptyText" Classes="muted" IsVisible="False"
+                 Text="No devices found. If you are on Windows, run as Administrator and press Rescan." />
+      <ListBox x:Name="DiskList" Background="Transparent" BorderThickness="0"
+               SelectionMode="Single">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <ctl:DiskCard Disk="{Binding}" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <Border Classes="neon-card" Margin="0,4,0,0">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Before / after comparison" Classes="h2" />
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                     Text="Every destructive action shows a preview first. After execution the dashboard re-scans automatically — compare the disk map above with the activity log to verify exactly what changed. Use Export to snapshot layouts as TXT/CSV." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

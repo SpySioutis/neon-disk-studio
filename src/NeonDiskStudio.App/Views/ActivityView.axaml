@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NeonDiskStudio.App.Views.ActivityView">
+  <StackPanel Spacing="10" Margin="26,22,26,26">
+    <Grid ColumnDefinitions="*,Auto,Auto">
+      <TextBlock Text="Activity log" Classes="h1" />
+      <Button Grid.Column="1" Content="Copy TXT" Classes="ghost" x:Name="TxtBtn" Margin="0,0,8,0" />
+      <Button Grid.Column="2" Content="Copy CSV" Classes="ghost" x:Name="CsvBtn" />
+    </Grid>
+    <TextBlock Classes="muted" FontSize="12"
+               Text="Every discovery, preview, execution and failure is recorded here and mirrored to a daily log file." />
+    <ListBox x:Name="LogList" MinHeight="300">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <StackPanel Spacing="2" Margin="0,4">
+            <TextBlock Text="{Binding Message}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" />
+            <TextBlock FontSize="11" Classes="muted">
+              <Run Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" />
+              <Run Text=" · " />
+              <Run Text="{Binding Category}" />
+              <Run Text="{Binding Details}" />
+            </TextBlock>
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </StackPanel>
+</UserControl>

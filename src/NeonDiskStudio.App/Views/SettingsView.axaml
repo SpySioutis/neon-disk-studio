@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NeonDiskStudio.App.Views.SettingsView">
+  <ScrollViewer>
+    <StackPanel Spacing="14" Margin="26,22,26,26" MaxWidth="640">
+      <TextBlock Text="Settings" Classes="h1" />
+      <Border Classes="neon-card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Appearance" Classes="h2" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="🌙 Dark" Classes="ghost" x:Name="DarkBtn" />
+            <Button Content="☀️ Light" Classes="ghost" x:Name="LightBtn" />
+          </StackPanel>
+          <TextBlock Text="Accent" Classes="muted" FontSize="12" />
+          <StackPanel Orientation="Horizontal" Spacing="8" x:Name="AccentPanel" />
+        </StackPanel>
+      </Border>
+      <Border Classes="neon-card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Language / Γλώσσα" Classes="h2" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="English" Classes="ghost" x:Name="EnBtn" />
+            <Button Content="Ελληνικά" Classes="ghost" x:Name="ElBtn" />
+          </StackPanel>
+          <TextBlock x:Name="LangText" Classes="muted" FontSize="12" />
+        </StackPanel>
+      </Border>
+      <Border Classes="neon-card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Reports" Classes="h2" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Export TXT" Classes="ghost" x:Name="ExpTxt" />
+            <Button Content="Export CSV" Classes="ghost" x:Name="ExpCsv" />
+          </StackPanel>
+          <TextBlock x:Name="ExportPathText" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+      <Border Classes="neon-card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Privileges &amp; safety" Classes="h2" />
+          <TextBlock x:Name="PrivText" FontSize="12" TextWrapping="Wrap" />
+          <Button Content="Restart as Administrator" Classes="ghost" x:Name="ElevateBtn" HorizontalAlignment="Left" />
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                     Text="Safety rules: no disk is ever pre-selected for destructive actions · the system disk is blocked from ordinary destructive workflows · every destructive action needs typed ERASE DISK confirmation · success is only reported when Windows confirms it." />
+        </StackPanel>
+      </Border>
+      <Border Classes="neon-card">
+        <StackPanel Spacing="6">
+          <TextBlock Text="About" Classes="h2" />
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                     Text="NEON DISK STUDIO — Your disks. Your control. Zero command-line hassle. Built on .NET 8 with Avalonia; Windows operations use the Storage PowerShell module, WMI and DiskPart. Partition recovery guidance: the app can rescan and relist devices, but deleted data is not guaranteed recoverable — stop using the disk and use a dedicated recovery tool." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

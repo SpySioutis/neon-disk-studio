@@ -1,0 +1,7 @@
+bin/
+obj/
+publish-win/
+publish-linux/
+.vs/
+.idea/
+*.user

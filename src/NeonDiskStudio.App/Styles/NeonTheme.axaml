@@ -1,0 +1,110 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- NEON DISK STUDIO design tokens -->
+  <Style>
+    <Style.Resources>
+      <Color x:Key="NeonPurple">#8B5CF6</Color>
+      <Color x:Key="NeonCyan">#22D3EE</Color>
+      <Color x:Key="NeonBlue">#3B82F6</Color>
+      <Color x:Key="NeonPink">#EC4899</Color>
+      <Color x:Key="NeonGreen">#34D399</Color>
+      <Color x:Key="NeonAmber">#FBBF24</Color>
+      <Color x:Key="NeonRed">#F87171</Color>
+      <SolidColorBrush x:Key="NeonPurpleBrush" Color="{StaticResource NeonPurple}" />
+      <SolidColorBrush x:Key="NeonCyanBrush" Color="{StaticResource NeonCyan}" />
+      <SolidColorBrush x:Key="NeonBlueBrush" Color="{StaticResource NeonBlue}" />
+      <SolidColorBrush x:Key="NeonPinkBrush" Color="{StaticResource NeonPink}" />
+      <SolidColorBrush x:Key="NeonGreenBrush" Color="{StaticResource NeonGreen}" />
+      <SolidColorBrush x:Key="NeonAmberBrush" Color="{StaticResource NeonAmber}" />
+      <SolidColorBrush x:Key="NeonRedBrush" Color="{StaticResource NeonRed}" />
+      <SolidColorBrush x:Key="CardBrush" Color="#14161F" Opacity="0.92" />
+      <SolidColorBrush x:Key="CardBrushLight" Color="#F4F5FA" Opacity="0.85" />
+      <SolidColorBrush x:Key="MutedBrush" Color="#9AA0B4" />
+      <CornerRadius x:Key="CardRadius">16</CornerRadius>
+    </Style.Resources>
+  </Style>
+
+  <!-- Cards -->
+  <Style Selector="Border.neon-card">
+    <Setter Property="Background" Value="{StaticResource CardBrush}" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="18" />
+    <Setter Property="BorderBrush" Value="#2A2E3F" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BoxShadow" Value="0 8 28 0 #40000000" />
+  </Style>
+
+  <!-- Section titles -->
+  <Style Selector="TextBlock.h1">
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.stat-value">
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="TextBlock.stat-label">
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <!-- Gradient primary button -->
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{StaticResource NeonPurpleBrush}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="16,9" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.primary:pointerover">
+    <Setter Property="Background" Value="{StaticResource NeonBlueBrush}" />
+  </Style>
+  <Style Selector="Button.ghost">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="#2A2E3F" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="14,8" />
+  </Style>
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="#3A1620" />
+    <Setter Property="Foreground" Value="{StaticResource NeonRedBrush}" />
+    <Setter Property="BorderBrush" Value="#7F2D3A" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.nav">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Button.nav.active">
+    <Setter Property="Background" Value="#23263A" />
+  </Style>
+
+  <Style Selector="TextBox.search">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="12,8" />
+  </Style>
+
+  <Style Selector="Border.pill">
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,4" />
+  </Style>
+
+  <Style Selector="ProgressBar.neon">
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Height" Value="8" />
+  </Style>
+</Styles>
