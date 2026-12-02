@@ -35,6 +35,8 @@ First launch shows a one-screen tutorial. The sidebar always tells the truth
 about privileges: `🛡 Administrator` or `⚠ Not elevated`, plus which backend is
 active (Windows Storage API vs. Linux block devices).
 
+![First-launch tutorial](docs/screenshots/onboarding.png)
+
 Useful flags (all three launchers):
 
 - `--build-only` — compile everything, don't open the GUI
@@ -50,6 +52,8 @@ Each card has a **proportional disk map** — every colored segment is a real
 partition sized to scale; the hatched segment is unallocated space. Hover a
 segment for details. Click a card to select that disk, use the search box to
 filter, `⟳ Rescan` re-enumerates the hardware buses.
+
+![Dashboard](docs/screenshots/dashboard.png)
 
 ### 3.2 Inspector (click a disk, then Inspector)
 Full detail: serial number, firmware, sector sizes, partition table with
@@ -68,17 +72,23 @@ the exact target (model, capacity, bus, serial) and consequences. Destructive
 ones require typing exactly `ERASE DISK` (and an extra checkbox for the
 system disk, which is blocked from ordinary workflows anyway).
 
+![Disk inspector](docs/screenshots/inspector.png)
+
 ### 3.3 Format wizard (`⚡ Format wizard`)
 Three steps: pick the target volume → file system (FAT32 / exFAT / NTFS /
 ReFS) + label → **Quick** or **Full** format. Quick resets file tables in
 seconds; Full rewrites every sector and takes much longer. The preview warns
 you the volume is mounted — close all apps/files using it first.
 
+![Format wizard](docs/screenshots/format-wizard.png)
+
 ### 3.4 Health (`💚 Health`)
 Temperature, power-on hours, power cycles, wear level, failure prediction —
 **only what Windows actually reports.** Anything missing shows as “not
 reported by device”, which is *not* a failure. A `CRITICAL` state means back
 up immediately.
+
+![Device health](docs/screenshots/health.png)
 
 ### 3.5 Activity (`📝 Activity`)
 Every scan, preview, execution and failure, with timestamps — also mirrored to

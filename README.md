@@ -10,7 +10,19 @@ On non-Windows machines the app runs with a **read-only Linux backend**
 (`lsblk` + `/sys/block`) so the UI can be built, run and reviewed anywhere;
 privileged operations are disabled there and clearly labeled.
 
-## Screenshots / design
+## Screenshots
+
+Real screenshots of the running app (Linux read-only backend):
+
+![Dashboard with proportional disk maps](docs/screenshots/dashboard.png)
+
+| Inspector | Format wizard |
+|---|---|
+| ![Disk inspector](docs/screenshots/inspector.png) | ![Format wizard](docs/screenshots/format-wizard.png) |
+
+| First-launch tutorial | Device health |
+|---|---|
+| ![Onboarding](docs/screenshots/onboarding.png) | ![Health](docs/screenshots/health.png) |
 
 Deep-charcoal premium theme, electric purple/cyan accents, glassmorphism cards,
 proportional disk maps, command palette (`Ctrl+K`), dark/light mode, custom accent
