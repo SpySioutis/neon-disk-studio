@@ -5,10 +5,10 @@
   <Grid>
     <Grid ColumnDefinitions="224,*">
       <!-- Sidebar -->
-      <Border Background="#10121B" BorderBrush="#22263A" BorderThickness="0,0,1,0" Padding="14">
+      <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,1,0" Padding="14">
         <StackPanel Spacing="6">
           <StackPanel Orientation="Horizontal" Spacing="10" Margin="4,4,4,12">
-            <Border Width="38" Height="38" CornerRadius="12" Background="#8B5CF6">
+            <Border Width="38" Height="38" CornerRadius="12" Background="{DynamicResource AccentBrush}">
               <TextBlock Text="◉" Foreground="White" FontSize="20"
                          HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
@@ -17,25 +17,57 @@
               <TextBlock Text="DISK STUDIO" FontSize="11" Classes="muted" />
             </StackPanel>
           </StackPanel>
-          <Button x:Name="NavDashboard" Classes="nav" Content="📊  Dashboard" />
-          <Button x:Name="NavInspector" Classes="nav" Content="🔍  Inspector" />
-          <Button x:Name="NavFormat" Classes="nav" Content="⚡  Format wizard" />
-          <Button x:Name="NavHealth" Classes="nav" Content="💚  Health" />
-          <Button x:Name="NavActivity" Classes="nav" Content="📝  Activity" />
-          <Button x:Name="NavSettings" Classes="nav" Content="⚙️  Settings" />
-          <Border Margin="4,14,4,0" Padding="12" CornerRadius="12" Background="#171A29">
+          <!-- Fixed-width icon column: emoji glyph widths differ between fonts,
+               which used to push some labels out of line. -->
+          <Button x:Name="NavDashboard" Classes="nav">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="📊" Width="24" TextAlignment="Center" />
+              <TextBlock x:Name="NavDashboardText" Text="Dashboard" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="NavInspector" Classes="nav">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="🔍" Width="24" TextAlignment="Center" />
+              <TextBlock x:Name="NavInspectorText" Text="Inspector" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="NavFormat" Classes="nav">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="⚡" Width="24" TextAlignment="Center" />
+              <TextBlock x:Name="NavFormatText" Text="Format wizard" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="NavHealth" Classes="nav">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="💚" Width="24" TextAlignment="Center" />
+              <TextBlock x:Name="NavHealthText" Text="Health" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="NavActivity" Classes="nav">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="📝" Width="24" TextAlignment="Center" />
+              <TextBlock x:Name="NavActivityText" Text="Activity" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="NavSettings" Classes="nav">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="⚙️" Width="24" TextAlignment="Center" />
+              <TextBlock x:Name="NavSettingsText" Text="Settings" />
+            </StackPanel>
+          </Button>
+          <Border Margin="4,14,4,0" Padding="12" CornerRadius="12" Background="{DynamicResource SidebarCardBrush}">
             <StackPanel Spacing="4">
-              <TextBlock x:Name="AdminBadge" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock x:Name="AdminBadge" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
               <TextBlock x:Name="BackendBadge" Classes="muted" FontSize="11" TextWrapping="Wrap" />
             </StackPanel>
           </Border>
-          <TextBlock Text="Ctrl+K — command palette" Classes="muted" FontSize="11" Margin="8,10,0,0" />
+          <TextBlock x:Name="PaletteHintText" Text="Ctrl+K — command palette" Classes="muted" FontSize="11" Margin="8,10,0,0" />
         </StackPanel>
       </Border>
 
       <!-- Main -->
       <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
-        <Border Padding="18,14" BorderBrush="#22263A" BorderThickness="0,0,0,1" Background="#0D0F16">
+        <Border Padding="18,14" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Background="{DynamicResource HeaderBrush}">
           <Grid ColumnDefinitions="*,Auto,Auto">
             <TextBox x:Name="SearchBox" Classes="search" Watermark="🔍 Search disks…  (Ctrl+K for commands)"
                      MinWidth="260" MaxWidth="520" HorizontalAlignment="Left" Width="420" />
@@ -45,7 +77,7 @@
         </Border>
         <ContentControl Grid.Row="1" x:Name="PageHost" />
         <Border Grid.Row="2" x:Name="QueueBar" IsVisible="False"
-                Background="#241A2E" BorderBrush="#6D28D9" BorderThickness="0,1,0,0" Padding="16,10">
+                Background="{DynamicResource QueueBarBrush}" BorderBrush="{DynamicResource QueueBarBorderBrush}" BorderThickness="0,1,0,0" Padding="16,10">
           <StackPanel Orientation="Horizontal" Spacing="12">
             <TextBlock Text="⏳ Pending:" VerticalAlignment="Center" FontWeight="SemiBold" />
             <TextBlock x:Name="QueueText" VerticalAlignment="Center" Classes="muted" />
@@ -55,22 +87,21 @@
     </Grid>
 
     <!-- Overlays -->
-    <Border x:Name="OnboardingOverlay" Background="#CC0B0D14" IsVisible="False">
+    <Border x:Name="OnboardingOverlay" Background="{DynamicResource OverlayBrush}" IsVisible="False">
       <Border Classes="neon-card" MaxWidth="620" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="30">
         <StackPanel Spacing="12">
-          <TextBlock Text="✨ Welcome to NEON DISK STUDIO" Classes="h1" TextAlignment="Center" />
-          <TextBlock Text="Your disks. Your control. Zero command-line hassle."
-                     Classes="muted" TextAlignment="Center" />
-          <TextBlock FontSize="13" TextWrapping="Wrap"
-                     Text="1 · Browse every drive on the Dashboard — click a disk to inspect it.  2 · Every action shows a preview first; destructive ones need you to type ERASE DISK.  3 · Press Ctrl+K and type what you want — “Format USB”, “Convert to GPT”… Safety first: the system disk is protected, nothing is pre-selected, and success is only reported when Windows confirms it." />
+          <!-- Texts are set from Localizer in MainWindow.ApplyLanguage(). -->
+          <TextBlock x:Name="OnboardTitle" Classes="h1" TextAlignment="Center" TextWrapping="Wrap" />
+          <TextBlock x:Name="OnboardTagline" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" />
+          <TextBlock x:Name="OnboardBody" FontSize="13" TextWrapping="Wrap" />
           <TextBlock x:Name="OnboardPriv" Classes="muted" FontSize="12" TextWrapping="Wrap" />
-          <Button Content="Explore my disks  →" Classes="primary" HorizontalAlignment="Center"
+          <Button Classes="primary" HorizontalAlignment="Center"
                   Padding="26,12" x:Name="OnboardStart" />
         </StackPanel>
       </Border>
     </Border>
 
-    <Border x:Name="PaletteOverlay" Background="#CC0B0D14" IsVisible="False">
+    <Border x:Name="PaletteOverlay" Background="{DynamicResource OverlayBrush}" IsVisible="False">
       <Border Classes="neon-card" Width="540" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,90,0,0">
         <StackPanel Spacing="8">
           <TextBox x:Name="PaletteBox" Watermark="Type a command… e.g. “Format USB”" />
@@ -88,7 +119,7 @@
       </Border>
     </Border>
 
-    <Border x:Name="ToastBar" Background="#1C2333" CornerRadius="12" Padding="16,10"
+    <Border x:Name="ToastBar" Background="{DynamicResource ToastBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,10"
             HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,26"
             IsVisible="False" MaxWidth="640">
       <TextBlock x:Name="ToastText" TextWrapping="Wrap" FontSize="13" />

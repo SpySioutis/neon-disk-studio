@@ -5,3 +5,4 @@ publish-linux/
 .vs/
 .idea/
 *.user
+publish/

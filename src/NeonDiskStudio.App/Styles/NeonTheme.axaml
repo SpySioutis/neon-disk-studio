@@ -17,19 +17,16 @@
       <SolidColorBrush x:Key="NeonGreenBrush" Color="{StaticResource NeonGreen}" />
       <SolidColorBrush x:Key="NeonAmberBrush" Color="{StaticResource NeonAmber}" />
       <SolidColorBrush x:Key="NeonRedBrush" Color="{StaticResource NeonRed}" />
-      <SolidColorBrush x:Key="CardBrush" Color="#14161F" Opacity="0.92" />
-      <SolidColorBrush x:Key="CardBrushLight" Color="#F4F5FA" Opacity="0.85" />
-      <SolidColorBrush x:Key="MutedBrush" Color="#9AA0B4" />
       <CornerRadius x:Key="CardRadius">16</CornerRadius>
     </Style.Resources>
   </Style>
 
   <!-- Cards -->
   <Style Selector="Border.neon-card">
-    <Setter Property="Background" Value="{StaticResource CardBrush}" />
+    <Setter Property="Background" Value="{DynamicResource CardBrush}" />
     <Setter Property="CornerRadius" Value="16" />
     <Setter Property="Padding" Value="18" />
-    <Setter Property="BorderBrush" Value="#2A2E3F" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BoxShadow" Value="0 8 28 0 #40000000" />
   </Style>
@@ -44,39 +41,50 @@
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="TextBlock.muted">
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
   </Style>
   <Style Selector="TextBlock.stat-value">
     <Setter Property="FontSize" Value="20" />
     <Setter Property="FontWeight" Value="Bold" />
   </Style>
   <Style Selector="TextBlock.stat-label">
-    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
     <Setter Property="FontSize" Value="12" />
   </Style>
 
   <!-- Gradient primary button -->
   <Style Selector="Button.primary">
-    <Setter Property="Background" Value="{StaticResource NeonPurpleBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="Foreground" Value="White" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Padding" Value="16,9" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
-  <Style Selector="Button.primary:pointerover">
+  <!-- Fluent paints hover/pressed on the template's ContentPresenter, so the
+       overrides must target it, or hover falls back to Fluent's grey. -->
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{StaticResource NeonBlueBrush}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="White" />
   </Style>
   <Style Selector="Button.ghost">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="#2A2E3F" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GhostBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Padding" Value="14,8" />
   </Style>
+  <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GhostHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GhostBorderBrush}" />
+  </Style>
   <Style Selector="Button.danger">
-    <Setter Property="Background" Value="#3A1620" />
-    <Setter Property="Foreground" Value="{StaticResource NeonRedBrush}" />
-    <Setter Property="BorderBrush" Value="#7F2D3A" />
+    <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Padding" Value="14,8" />
@@ -89,8 +97,17 @@
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
   </Style>
+  <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DangerHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}" />
+  </Style>
+  <Style Selector="Button.danger:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
   <Style Selector="Button.nav.active">
-    <Setter Property="Background" Value="#23263A" />
+    <Setter Property="Background" Value="{DynamicResource NavActiveBrush}" />
   </Style>
 
   <Style Selector="TextBox.search">
@@ -104,6 +121,7 @@
   </Style>
 
   <Style Selector="ProgressBar.neon">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     <Setter Property="CornerRadius" Value="999" />
     <Setter Property="Height" Value="8" />
   </Style>

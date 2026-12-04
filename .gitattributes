@@ -1,0 +1,6 @@
+# Windows batch files must keep CRLF: cmd can fail to find goto/call labels in LF-only files.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+# Shell scripts must keep LF or bash fails with "\r: command not found".
+*.sh text eol=lf
+*.command text eol=lf

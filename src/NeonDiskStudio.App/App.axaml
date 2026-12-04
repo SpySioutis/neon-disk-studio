@@ -2,6 +2,81 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="NeonDiskStudio.App.App"
              RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <!-- Surface tokens per theme. Everything that is not an accent or a data
+           colour (partition palette) must come from here via DynamicResource,
+           otherwise Light mode puts theme-coloured text on fixed dark surfaces. -->
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="SidebarBrush" Color="#10121B" />
+          <SolidColorBrush x:Key="SidebarCardBrush" Color="#171A29" />
+          <SolidColorBrush x:Key="HeaderBrush" Color="#0D0F16" />
+          <SolidColorBrush x:Key="DividerBrush" Color="#22263A" />
+          <SolidColorBrush x:Key="CardBrush" Color="#14161F" Opacity="0.92" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#2A2E3F" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#9AA0B4" />
+          <SolidColorBrush x:Key="NavActiveBrush" Color="#23263A" />
+          <SolidColorBrush x:Key="GhostBorderBrush" Color="#2A2E3F" />
+          <SolidColorBrush x:Key="GhostHoverBrush" Color="#1E2233" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#3A1620" />
+          <SolidColorBrush x:Key="DangerHoverBrush" Color="#4A1C29" />
+          <SolidColorBrush x:Key="DangerBorderBrush" Color="#7F2D3A" />
+          <SolidColorBrush x:Key="DangerTextBrush" Color="#F87171" />
+          <SolidColorBrush x:Key="WarnTextBrush" Color="#FBBF24" />
+          <SolidColorBrush x:Key="OkTextBrush" Color="#34D399" />
+          <SolidColorBrush x:Key="InfoTextBrush" Color="#22D3EE" />
+          <SolidColorBrush x:Key="OverlayBrush" Color="#CC0B0D14" />
+          <SolidColorBrush x:Key="ToastBrush" Color="#1C2333" />
+          <SolidColorBrush x:Key="QueueBarBrush" Color="#241A2E" />
+          <SolidColorBrush x:Key="QueueBarBorderBrush" Color="#6D28D9" />
+          <SolidColorBrush x:Key="PillBrush" Color="#1C1F2E" />
+          <SolidColorBrush x:Key="PillTextBrush" Color="#C7CCDD" />
+          <SolidColorBrush x:Key="IconBadgeBrush" Color="#23263A" />
+          <SolidColorBrush x:Key="OnlinePillBrush" Color="#12362B" />
+          <SolidColorBrush x:Key="OfflinePillBrush" Color="#3A2A16" />
+          <SolidColorBrush x:Key="SeverityPillBrush" Color="#2A1F33" />
+          <SolidColorBrush x:Key="UnallocatedBrush" Color="#2A2E3F" />
+          <SolidColorBrush x:Key="UnallocatedBorderBrush" Color="#3D4358" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="SidebarBrush" Color="#F1F2F7" />
+          <SolidColorBrush x:Key="SidebarCardBrush" Color="#E6E8F1" />
+          <SolidColorBrush x:Key="HeaderBrush" Color="#FAFAFD" />
+          <SolidColorBrush x:Key="DividerBrush" Color="#DADDE8" />
+          <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#DADDE8" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#5B6275" />
+          <SolidColorBrush x:Key="NavActiveBrush" Color="#E0E3EE" />
+          <SolidColorBrush x:Key="GhostBorderBrush" Color="#C9CEDB" />
+          <SolidColorBrush x:Key="GhostHoverBrush" Color="#ECEEF5" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#FDECEE" />
+          <SolidColorBrush x:Key="DangerHoverBrush" Color="#FADADF" />
+          <SolidColorBrush x:Key="DangerBorderBrush" Color="#F2A7B2" />
+          <SolidColorBrush x:Key="DangerTextBrush" Color="#C42039" />
+          <SolidColorBrush x:Key="WarnTextBrush" Color="#9A6200" />
+          <SolidColorBrush x:Key="OkTextBrush" Color="#0B7A51" />
+          <SolidColorBrush x:Key="InfoTextBrush" Color="#0E7490" />
+          <SolidColorBrush x:Key="OverlayBrush" Color="#99101320" />
+          <SolidColorBrush x:Key="ToastBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="QueueBarBrush" Color="#F3EAFE" />
+          <SolidColorBrush x:Key="QueueBarBorderBrush" Color="#A78BFA" />
+          <SolidColorBrush x:Key="PillBrush" Color="#EEF0F6" />
+          <SolidColorBrush x:Key="PillTextBrush" Color="#3B4256" />
+          <SolidColorBrush x:Key="IconBadgeBrush" Color="#E6E8F1" />
+          <SolidColorBrush x:Key="OnlinePillBrush" Color="#DDF5EA" />
+          <SolidColorBrush x:Key="OfflinePillBrush" Color="#FDF0D9" />
+          <SolidColorBrush x:Key="SeverityPillBrush" Color="#FBEFF3" />
+          <SolidColorBrush x:Key="UnallocatedBrush" Color="#E4E7EF" />
+          <SolidColorBrush x:Key="UnallocatedBorderBrush" Color="#C9CEDB" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <!-- Accent: replaced at runtime by ThemeService (consumed via DynamicResource). -->
+      <Color x:Key="AccentColor">#8B5CF6</Color>
+      <SolidColorBrush x:Key="AccentBrush" Color="#8B5CF6" />
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
     <FluentTheme />
     <StyleInclude Source="avares://NeonDiskStudio.App/Styles/NeonTheme.axaml" />

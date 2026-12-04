@@ -23,7 +23,7 @@
               <ComboBoxItem Content="NTFS" />
               <ComboBoxItem Content="ReFS" />
             </ComboBox>
-            <TextBox x:Name="LabelBox" Watermark="Label, e.g. MY-USB" MinWidth="200" />
+            <TextBox x:Name="LabelBox" Watermark="Label, e.g. MY-USB" MinWidth="200" MaxLength="32" />
           </StackPanel>
           <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
                      Text="FAT32: max 4 GB files, best compatibility. exFAT: large files, USB/SD cards. NTFS: Windows drives, permissions. ReFS: only where Windows and the device support it — otherwise the format will fail with an explanatory error." />

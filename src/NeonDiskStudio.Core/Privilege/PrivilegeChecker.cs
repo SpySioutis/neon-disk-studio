@@ -7,25 +7,14 @@ public static class PrivilegeChecker
     public static bool IsWindows =>
         System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows);
 
-    public static bool IsAdministrator()
-    {
-        if (!IsWindows)
-            return string.Equals(Environment.UserName, "root", StringComparison.OrdinalIgnoreCase);
-
-        try
-        {
-            var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
-            var principal = new System.Security.Principal.WindowsPrincipal(identity);
-            return principal.IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    /// <summary>
+    /// Elevated on Windows (UAC token), root (euid 0) on Linux/macOS — so
+    /// <c>sudo</c> counts, not just a user literally named "root".
+    /// </summary>
+    public static bool IsAdministrator() => Environment.IsPrivilegedProcess;
 
     public static string ElevationHint =>
         IsWindows
             ? "Administrator rights are required for disk operations. Restart Neon Disk Studio as Administrator (right-click → Run as administrator) or approve the UAC prompt."
-            : "On Linux, raw disk management typically requires root. Storage view works read-only without elevation; destructive operations are Windows-only and disabled here.";
+            : "On Linux this backend is read-only: browsing and operation previews (exact commands) work without elevation; reading SMART health via smartctl usually needs root (sudo). Disk-changing operations run only on Windows.";
 }

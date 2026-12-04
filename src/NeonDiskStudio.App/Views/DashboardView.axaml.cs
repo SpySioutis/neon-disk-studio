@@ -23,25 +23,45 @@ public partial class DashboardView : UserControl
             $"{vm.BackendName} — {vm.BackendDetails}";
         var list = this.FindControl<ListBox>("DiskList")!;
         list.ItemsSource = vm.VisibleDisks;
+
+        // While the view itself swaps ItemsSource or re-applies the VM's selection,
+        // the ListBox's own SelectionChanged must not overwrite SelectedDisk: swapping
+        // the source clears the list selection, which would deselect the disk on every
+        // search keystroke.
+        var syncing = false;
         list.SelectionChanged += (_, __) =>
         {
-            vm.SelectedDisk = list.SelectedItem as Core.Models.PhysicalDisk;
-            if (vm.SelectedDisk is not null && vm.CurrentPage == "dashboard")
-            {
-                // keep browsing; inspector reachable via nav
-            }
+            if (!syncing) vm.SelectedDisk = list.SelectedItem as Core.Models.PhysicalDisk;
         };
         vm.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(MainViewModel.VisibleDisks))
-                list.ItemsSource = vm.VisibleDisks;
+            if (e.PropertyName is not (nameof(MainViewModel.VisibleDisks) or nameof(MainViewModel.SelectedDisk))) return;
+            syncing = true;
+            try
+            {
+                if (e.PropertyName == nameof(MainViewModel.VisibleDisks) && !ReferenceEquals(list.ItemsSource, vm.VisibleDisks))
+                    list.ItemsSource = vm.VisibleDisks;
+                // A disk hidden by the search stays selected in the VM (Inspector keeps it),
+                // the list just shows no highlight.
+                var wanted = vm.SelectedDisk is { } d && vm.VisibleDisks.Contains(d) ? d : null;
+                if (!ReferenceEquals(list.SelectedItem, wanted)) list.SelectedItem = wanted;
+            }
+            finally { syncing = false; }
         };
         this.FindControl<Button>("RescanBtn")!.Click += async (_, __) => await vm.RescanHardwareAsync();
+        void ApplyLanguage()
+        {
+            this.FindControl<TextBlock>("TitleText")!.Text = vm.Strings["dashboard.title"];
+            this.FindControl<Button>("RescanBtn")!.Content = vm.Strings["dashboard.rescanHardware"];
+        }
+        ApplyLanguage();
+        vm.SettingsChanged += _ => ApplyLanguage();
         UpdateEmpty();
         vm.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.VisibleDisks)) UpdateEmpty();
         };
+        vm.Disks.CollectionChanged += (_, __) => UpdateEmpty();
     }
 
     private void UpdateEmpty()

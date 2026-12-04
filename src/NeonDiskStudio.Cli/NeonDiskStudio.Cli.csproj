@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>nds</AssemblyName>
+    <RootNamespace>NeonDiskStudio.Cli</RootNamespace>
+    <Version>1.1.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NeonDiskStudio.Core\NeonDiskStudio.Core.csproj" />
+    <ProjectReference Include="..\NeonDiskStudio.Storage\NeonDiskStudio.Storage.csproj" />
+    <ProjectReference Include="..\NeonDiskStudio.Operations\NeonDiskStudio.Operations.csproj" />
+  </ItemGroup>
+</Project>

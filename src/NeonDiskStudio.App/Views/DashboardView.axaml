@@ -6,7 +6,7 @@
     <StackPanel Spacing="4" Margin="26,22,26,26">
       <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
         <StackPanel Spacing="2">
-          <TextBlock Text="Storage devices" Classes="h1" />
+          <TextBlock x:Name="TitleText" Text="Storage devices" Classes="h1" />
           <TextBlock x:Name="BackendText" Classes="muted" FontSize="12" />
         </StackPanel>
         <Button Grid.Column="1" Classes="primary" Content="⟳  Rescan hardware" x:Name="RescanBtn" VerticalAlignment="Center" />
@@ -15,6 +15,23 @@
                  Text="No devices found. If you are on Windows, run as Administrator and press Rescan." />
       <ListBox x:Name="DiskList" Background="Transparent" BorderThickness="0"
                SelectionMode="Single">
+        <!-- The card itself shows selection (accent border) instead of Fluent's
+             full-width accent block behind it. -->
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+          </Style>
+          <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+          </Style>
+          <Style Selector="ListBoxItem:pointerover Border.neon-card">
+            <Setter Property="BorderBrush" Value="{DynamicResource MutedBrush}" />
+          </Style>
+          <Style Selector="ListBoxItem:selected Border.neon-card">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+          </Style>
+        </ListBox.Styles>
         <ListBox.ItemTemplate>
           <DataTemplate>
             <ctl:DiskCard Disk="{Binding}" />

@@ -12,7 +12,10 @@ What the app does offer after an accidental deletion:
 2. **Re-list + compare** — the dashboard re-scans automatically after every
    operation. Compare the current disk map with the activity log
    (`%LocalAppData%/NeonDiskStudio/logs/activity-YYYY-MM-DD.log`) to see
-   exactly what changed.
+   exactly what changed. If you exported a report *before* the change
+   (Settings → Export, or `nds report --format json --output before.json`),
+   it records the old partition layout — sizes and **offsets** — which is
+   exactly what a recovery tool needs to look for.
 3. **Do not write to the affected disk.** Every new write reduces the chance
    that a dedicated recovery tool can reconstruct data. Take the disk offline
    (Inspector → Take offline) until you are ready.
@@ -20,5 +23,7 @@ What the app does offer after an accidental deletion:
    actual recovery attempt — that is outside this app's scope, and any tool
    claiming guaranteed recovery should not be trusted.
 
-Prevention (built into the app): typed `ERASE DISK` confirmation, system-disk
-blocking, explicit target identification, and verified-success reporting.
+Prevention (built into the app): exact-command preview, typed `ERASE DISK`
+confirmation, system/boot-disk acknowledgement, explicit target
+identification, verified-success reporting — and a habit worth keeping:
+export a JSON report before any destructive change.

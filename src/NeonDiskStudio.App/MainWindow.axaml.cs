@@ -3,8 +3,10 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using NeonDiskStudio.App.Dialogs;
+using NeonDiskStudio.App.Services;
 using NeonDiskStudio.App.ViewModels;
 using NeonDiskStudio.App.Views;
 using NeonDiskStudio.Core.Models;
@@ -56,7 +58,7 @@ public partial class MainWindow : Window
         El<Button>("NavSettings").Click += (_, __) => ShowPage("settings");
         El<Button>("RescanBtn").Click += async (_, __) => await _vm.RescanHardwareAsync();
         El<Button>("PaletteBtn").Click += (_, __) => OpenPalette();
-        El<Button>("OnboardStart").Click += (_, __) => _vm.ShowOnboarding = false;
+        El<Button>("OnboardStart").Click += (_, __) => _vm.DismissOnboarding();
 
         var search = El<TextBox>("SearchBox");
         search.TextChanged += (_, __) => _vm.Search = search.Text ?? "";
@@ -85,18 +87,15 @@ public partial class MainWindow : Window
         };
         _vm.RequestConfirm += op => Dispatcher.UIThread.Post(async () => await ConfirmAndRunAsync(op));
         _vm.Notify += (msg, ok) => Dispatcher.UIThread.Post(() => Toast(msg, ok));
-        _vm.ExportRequested += kind => Dispatcher.UIThread.Post(async () => await QuickExportAsync(kind));
+        _vm.ExportRequested += kind => Dispatcher.UIThread.Post(async () => await ExportReportAsync(kind));
+        _vm.ShutdownRequested += () => Dispatcher.UIThread.Post(Close);
         _vm.PendingQueue.CollectionChanged += (_, __) => Dispatcher.UIThread.Post(UpdateQueueBar);
         UpdateQueueBar();
 
         El<Border>("OnboardingOverlay").IsVisible = _vm.ShowOnboarding;
-        El<TextBlock>("OnboardPriv").Text = _vm.IsAdmin
-            ? "Running as Administrator — full power unlocked."
-            : "Tip: " + PrivilegeChecker.ElevationHint;
-        El<TextBlock>("AdminBadge").Text = _vm.IsAdmin ? "🛡 Administrator" : "⚠ Not elevated";
-        El<TextBlock>("AdminBadge").Foreground = _vm.IsAdmin
-            ? new SolidColorBrush(Color.Parse("#34D399"))
-            : new SolidColorBrush(Color.Parse("#FBBF24"));
+        El<TextBlock>("AdminBadge").Themed(TextBlock.ForegroundProperty, _vm.IsAdmin ? "OkTextBrush" : "WarnTextBrush");
+        ApplyLanguage();
+        _vm.SettingsChanged += _ => ApplyLanguage();
         El<TextBlock>("BackendBadge").Text = _vm.BackendName + " · " + _vm.BackendDetails;
 
         KeyDown += async (_, e) =>
@@ -111,6 +110,31 @@ public partial class MainWindow : Window
             else if (e.Key == Key.Enter && El<Border>("PaletteOverlay").IsVisible)
                 await RunPaletteSelectionAsync();
         };
+    }
+
+    /// <summary>Shell texts (navigation, header, welcome tour) in the selected language.</summary>
+    private void ApplyLanguage()
+    {
+        var t = _vm.Strings;
+        El<TextBlock>("NavDashboardText").Text = t["nav.dashboard"];
+        El<TextBlock>("NavInspectorText").Text = t["nav.inspector"];
+        El<TextBlock>("NavFormatText").Text = t["nav.format"];
+        El<TextBlock>("NavHealthText").Text = t["nav.health"];
+        El<TextBlock>("NavActivityText").Text = t["nav.activity"];
+        El<TextBlock>("NavSettingsText").Text = t["nav.settings"];
+        El<TextBlock>("PaletteHintText").Text = t["nav.paletteHint"];
+        El<TextBox>("SearchBox").Watermark = t["header.search"];
+        El<Button>("PaletteBtn").Content = t["header.commands"];
+        El<Button>("RescanBtn").Content = t["header.rescan"];
+        El<TextBox>("PaletteBox").Watermark = t["cmd.paletteHint"];
+        El<TextBlock>("AdminBadge").Text = t[_vm.IsAdmin ? "badge.admin" : "badge.notElevated"];
+        El<TextBlock>("OnboardTitle").Text = t["onboarding.title"];
+        El<TextBlock>("OnboardTagline").Text = t["app.tagline"];
+        El<TextBlock>("OnboardBody").Text = t["onboarding.body"];
+        El<Button>("OnboardStart").Content = t["onboarding.start"];
+        El<TextBlock>("OnboardPriv").Text = _vm.IsAdmin
+            ? t["onboarding.admin"]
+            : t[OperatingSystem.IsWindows() ? "onboarding.tipWindows" : "onboarding.tipLinux"];
     }
 
     private void ShowPage(string page)
@@ -148,7 +172,8 @@ public partial class MainWindow : Window
 
     private async Task RunPaletteSelectionAsync()
     {
-        if (El<ListBox>("PaletteList").SelectedItem is PaletteCommand cmd)
+        // Enter after typing a query runs the highlighted result, else the first match.
+        if ((El<ListBox>("PaletteList").SelectedItem as PaletteCommand ?? _vm.PaletteResults.FirstOrDefault()) is { } cmd)
         {
             ClosePalette();
             await _vm.RunPaletteCommandAsync(cmd);
@@ -168,28 +193,61 @@ public partial class MainWindow : Window
 
     private async Task ConfirmAndRunAsync(PendingOperation op)
     {
-        var disk = _vm.Disks.FirstOrDefault(d => d.Number == op.DiskNumber);
-        var ok = await ConfirmDialog.ShowAsync(this, op, disk);
-        if (!ok) { _vm.Discard(op); return; }
-        await _vm.ExecuteAsync(op);
+        // Show the disk recorded at preview — never whatever now carries that number.
+        var disk = _vm.TargetFor(op);
+        if (disk is null && op.DiskNumber >= 0)
+        {
+            _vm.Discard(op, "The target disk changed before the confirmation opened (re-numbered or replaced). Nothing was done — re-scan and start again.");
+            return;
+        }
+        var result = await ConfirmDialog.ShowAsync(this, op, disk, _vm.RenderPlan(op), _vm.CanExecuteOperations);
+        if (!result.Confirmed) { _vm.Discard(op); return; }
+        // Pass what was really acknowledged: ExecuteAsync re-checks the (possibly
+        // re-scanned) target, so a disk that only *now* is the system disk is refused.
+        await _vm.ExecuteAsync(op, result.SystemDiskAcknowledged);
     }
 
-    private async Task QuickExportAsync(string kind)
+    /// <summary>The single export path for the palette and Settings (save dialog → write → toast).</summary>
+    private async Task ExportReportAsync(string format)
     {
-        var dlg = new SaveFileDialog
+        IStorageFile? file;
+        try
         {
-            Title = "Export disk report",
-            DefaultExtension = kind,
-            Filters = [new FileDialogFilter { Name = kind.ToUpper(), Extensions = [kind] }],
-        };
-        var path = await dlg.ShowAsync(this);
-        if (string.IsNullOrWhiteSpace(path)) return;
-        var content = kind == "csv"
-            ? Operations.DiskReportExporter.ToCsv(_vm.Disks)
-            : Operations.DiskReportExporter.ToTxt(_vm.Disks);
-        await File.WriteAllTextAsync(path, content);
-        _vm.Log.Success($"Disk report exported ({kind.ToUpper()})", path);
-        Toast($"Report saved to {path}", true);
+            file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Export disk report",
+                SuggestedFileName = $"disk-report-{DateTime.Now:yyyyMMdd-HHmm}.{format}",
+                DefaultExtension = format,
+                ShowOverwritePrompt = true,
+                FileTypeChoices = [new FilePickerFileType(format.ToUpperInvariant() + " report") { Patterns = ["*." + format] }],
+            });
+        }
+        catch (Exception ex)
+        {
+            _vm.ReportExportFailed(ex.Message);
+            return;
+        }
+        if (file is null) return; // cancelled
+
+        var path = file.TryGetLocalPath() ?? file.Name;
+        try
+        {
+            var content = _vm.BuildReport(format);
+            await using var stream = await file.OpenWriteAsync();
+            if (stream.CanSeek) stream.SetLength(0); // never leave a tail of an older, longer file
+            await using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            await writer.WriteAsync(content);
+        }
+        catch (Exception ex)
+        {
+            _vm.ReportExportFailed(ex.Message);
+            return;
+        }
+        finally
+        {
+            file.Dispose();
+        }
+        _vm.ReportExported(format, path);
     }
 
     private void Toast(string message, bool ok)

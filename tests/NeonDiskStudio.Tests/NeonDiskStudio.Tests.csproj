@@ -10,5 +10,8 @@
     <ProjectReference Include="..\..\src\NeonDiskStudio.Core\NeonDiskStudio.Core.csproj" />
     <ProjectReference Include="..\..\src\NeonDiskStudio.Storage\NeonDiskStudio.Storage.csproj" />
     <ProjectReference Include="..\..\src\NeonDiskStudio.Operations\NeonDiskStudio.Operations.csproj" />
+    <ProjectReference Include="..\..\src\NeonDiskStudio.Cli\NeonDiskStudio.Cli.csproj" />
+    <!-- MainViewModel tests (no window is created; the VM is plain .NET). -->
+    <ProjectReference Include="..\..\src\NeonDiskStudio.App\NeonDiskStudio.App.csproj" />
   </ItemGroup>
 </Project>

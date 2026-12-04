@@ -2,11 +2,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
-using Avalonia.Styling;
+using NeonDiskStudio.App.Services;
 using NeonDiskStudio.App.ViewModels;
-using NeonDiskStudio.Core.Localization;
 using NeonDiskStudio.Core.Privilege;
-using NeonDiskStudio.Operations;
+using NeonDiskStudio.Core.Settings;
 
 namespace NeonDiskStudio.App.Views;
 
@@ -14,7 +13,7 @@ public partial class SettingsView : UserControl
 {
     private static readonly (string Name, string Hex)[] Accents =
     [
-        ("Purple", "#8B5CF6"), ("Cyan", "#22D3EE"), ("Blue", "#3B82F6"),
+        ("Purple", ThemeService.DefaultAccent), ("Cyan", "#22D3EE"), ("Blue", "#3B82F6"),
         ("Pink", "#EC4899"), ("Green", "#34D399"), ("Amber", "#FBBF24"),
     ];
 
@@ -26,12 +25,17 @@ public partial class SettingsView : UserControl
 
     private void InitializeComponent() => AvaloniaXamlLoader.Load(this);
 
+    private MainViewModel? _bound;
+
     private void Bind()
     {
-        if (DataContext is not MainViewModel vm) return;
-        var app = Application.Current!;
-        this.FindControl<Button>("DarkBtn")!.Click += (_, __) => app.RequestedThemeVariant = ThemeVariant.Dark;
-        this.FindControl<Button>("LightBtn")!.Click += (_, __) => app.RequestedThemeVariant = ThemeVariant.Light;
+        if (DataContext is not MainViewModel vm || ReferenceEquals(vm, _bound)) return;
+        _bound = vm;
+
+        // Every change goes through the view model, which saves it and raises
+        // SettingsChanged (App applies theme/accent from there).
+        this.FindControl<Button>("DarkBtn")!.Click += (_, __) => vm.UpdateSettings(s => s.Theme = AppSettings.DarkTheme);
+        this.FindControl<Button>("LightBtn")!.Click += (_, __) => vm.UpdateSettings(s => s.Theme = AppSettings.LightTheme);
 
         var panel = this.FindControl<StackPanel>("AccentPanel")!;
         panel.Children.Clear();
@@ -46,45 +50,40 @@ public partial class SettingsView : UserControl
                 BorderThickness = new Thickness(0),
             };
             ToolTip.SetTip(b, name);
-            b.Click += (_, __) => ApplyAccent(hex);
+            b.Click += (_, __) => vm.UpdateSettings(s => s.AccentColor = hex);
             panel.Children.Add(b);
         }
 
-        this.FindControl<Button>("EnBtn")!.Click += (_, __) => { vm.Strings.Language = AppLanguage.English; Lang(); };
-        this.FindControl<Button>("ElBtn")!.Click += (_, __) => { vm.Strings.Language = AppLanguage.Greek; Lang(); };
-        void Lang() => this.FindControl<TextBlock>("LangText")!.Text =
-            vm.Strings.Language == AppLanguage.Greek ? "Επιλεγμένη γλώσσα: Ελληνικά" : "Selected language: English";
+        this.FindControl<Button>("TourBtn")!.Click += (_, __) => vm.ShowOnboardingAgain();
+        this.FindControl<Button>("ResetBtn")!.Click += (_, __) => vm.ResetSettings();
+        this.FindControl<Button>("EnBtn")!.Click += (_, __) => vm.UpdateSettings(s => s.Language = "English");
+        this.FindControl<Button>("ElBtn")!.Click += (_, __) => vm.UpdateSettings(s => s.Language = "Greek");
 
-        this.FindControl<Button>("ExpTxt")!.Click += async (_, __) => await ExportAsync("txt");
-        this.FindControl<Button>("ExpCsv")!.Click += async (_, __) => await ExportAsync("csv");
-        this.FindControl<Button>("ElevateBtn")!.Click += (_, __) => DiskOperationEngine.RelaunchElevated();
+        this.FindControl<Button>("ExpTxt")!.Click += (_, __) => vm.RequestExport("txt");
+        this.FindControl<Button>("ExpCsv")!.Click += (_, __) => vm.RequestExport("csv");
+        this.FindControl<Button>("ExpJson")!.Click += (_, __) => vm.RequestExport("json");
+        this.FindControl<Button>("ElevateBtn")!.Click += (_, __) => vm.RestartAsAdministrator();
 
         this.FindControl<TextBlock>("PrivText")!.Text =
             $"Administrator: {(vm.IsAdmin ? "YES" : "NO")} · {PrivilegeChecker.ElevationHint}";
-    }
+        this.FindControl<TextBlock>("SettingsPathText")!.Text = "Saved automatically to " + vm.SettingsPath;
 
-    private async Task ExportAsync(string kind)
-    {
-        var vm = (MainViewModel)DataContext!;
-        var owner = TopLevel.GetTopLevel(this) as Window;
-        var dlg = new SaveFileDialog
+        vm.SettingsChanged += _ => ShowState(vm);
+        vm.PropertyChanged += (_, e) =>
         {
-            Title = "Export disk report",
-            DefaultExtension = kind,
-            Filters = [new FileDialogFilter { Name = kind.ToUpper(), Extensions = [kind] }],
+            if (e.PropertyName == nameof(MainViewModel.LastExportPath))
+                this.FindControl<TextBlock>("ExportPathText")!.Text = $"Last export: {vm.LastExportPath}";
         };
-        var path = await dlg.ShowAsync(owner!);
-        if (string.IsNullOrWhiteSpace(path)) return;
-        var content = kind == "csv" ? DiskReportExporter.ToCsv(vm.Disks) : DiskReportExporter.ToTxt(vm.Disks);
-        await File.WriteAllTextAsync(path, content);
-        this.FindControl<TextBlock>("ExportPathText")!.Text = $"Saved to {path}";
-        vm.Log.Success($"Disk report exported ({kind.ToUpper()})", path);
+        ShowState(vm);
     }
 
-    private static void ApplyAccent(string hex)
+    private void ShowState(MainViewModel vm)
     {
-        var app = Application.Current!;
-        var brush = new SolidColorBrush(Color.Parse(hex));
-        app.Resources["NeonPurpleBrush"] = brush;
+        var s = vm.Settings;
+        var accentName = Accents.FirstOrDefault(a => a.Hex.Equals(s.AccentColor ?? ThemeService.DefaultAccent, StringComparison.OrdinalIgnoreCase)).Name ?? s.AccentColor;
+        this.FindControl<TextBlock>("AppearanceText")!.Text = $"Current: {s.Theme} theme · {accentName} accent";
+        this.FindControl<TextBlock>("LangText")!.Text = s.Language == "Greek"
+            ? "Επιλεγμένη γλώσσα: Ελληνικά (μενού, οδηγός καλωσορίσματος και βασικές ετικέτες)"
+            : "Selected language: English";
     }
 }

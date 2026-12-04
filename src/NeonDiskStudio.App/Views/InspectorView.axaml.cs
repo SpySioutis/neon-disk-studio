@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using NeonDiskStudio.App.ViewModels;
 using NeonDiskStudio.Core.Models;
+using NeonDiskStudio.Core.Safety;
 using NeonDiskStudio.Operations;
 
 namespace NeonDiskStudio.App.Views;
@@ -35,13 +36,18 @@ public partial class InspectorView : UserControl
         Btn("BtnMbr").Click += (_, __) => vm.QueueConvert(false);
         Btn("BtnClean").Click += (_, __) => vm.QueueClean(false);
         Btn("BtnCleanAll").Click += (_, __) => vm.QueueClean(true);
-        Btn("BtnCopy").Click += (_, __) =>
+        Btn("BtnCopy").Click += async (_, __) =>
         {
-            if (vm.SelectedDisk is not null)
+            if (vm.SelectedDisk is not { } disk) return;
+            try
             {
-                var text = Operations.DiskReportExporter.ToTxt(new[] { vm.SelectedDisk });
-                TopLevel.GetTopLevel(this)?.Clipboard?.SetTextAsync(text);
-                vm.Log.Info("Disk details copied to clipboard.", vm.SelectedDisk.DisplayName);
+                if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+                await clipboard.SetTextAsync(Operations.DiskReportExporter.ToTxt(new[] { disk }));
+                vm.Log.Info("Disk details copied to clipboard.", disk.DisplayName);
+            }
+            catch (Exception ex)
+            {
+                vm.Log.Warning("Copy to clipboard failed", ex.Message);
             }
         };
         Btn("BtnNewPart").Click += async (_, __) =>
@@ -161,25 +167,46 @@ public partial class InspectorView : UserControl
         this.FindControl<Border>("DetailCard")!.IsVisible = d is not null;
         this.FindControl<TextBlock>("HintText")!.IsVisible = d is null;
         if (d is null) return;
-        var needsInit = d.PartitionStyle is Core.Models.PartitionStyle.RAW or Core.Models.PartitionStyle.Unknown;
+        // RAW = never initialized. Unknown alone is not enough: Linux reports no table for
+        // whole-disk filesystems/LVM, which are in use and must not be offered "initialize".
+        var needsInit = d.PartitionStyle == PartitionStyle.RAW ||
+                        (d.PartitionStyle == PartitionStyle.Unknown && d.Partitions.Count == 0 && d.AllocatedBytes == 0);
         this.FindControl<StackPanel>("InitRow")!.IsVisible = needsInit;
         this.FindControl<TextBlock>("TitleText")!.Text = d.DisplayName;
         this.FindControl<TextBlock>("MetaText")!.Text =
-            $"Model {d.Model} · S/N {(string.IsNullOrWhiteSpace(d.SerialNumber) ? "n/a" : d.SerialNumber)} · " +
-            $"FW {d.FirmwareVersion} · {Core.Safety.SafetyPolicy.FormatBytes(d.SizeBytes)} · {d.PartitionStyle} · {d.BusType} · " +
-            $"{(d.IsOnline ? "Online" : "Offline")} · Read-only {(d.IsReadOnly ? "YES" : "no")}" +
-            (d.IsSystem ? " · ⚠ SYSTEM DISK — destructive workflows blocked" : "");
+            $"Model {(d.Model.Length > 0 ? d.Model : "n/a")} · S/N {(string.IsNullOrWhiteSpace(d.SerialNumber) ? "n/a" : d.SerialNumber)} · " +
+            $"FW {(d.FirmwareVersion.Length > 0 ? d.FirmwareVersion : "n/a")} · {SafetyPolicy.FormatBytes(d.SizeBytes)} · {d.PartitionStyle} · {d.BusType}" +
+            (d.MediaType.Length > 0 ? $" · {d.MediaType}" : "") +
+            $" · sectors {d.SectorSize}/{d.PhysicalSectorSize} B · {(d.IsOnline ? "Online" : "Offline")} · Read-only {(d.IsReadOnly ? "YES" : "no")}" +
+            (d.DevicePath.Length > 0 ? $" · {d.DevicePath}" : "") +
+            (d.IsSystem || d.IsBoot ? " · ⚠ SYSTEM/BOOT DISK — destructive actions need explicit acknowledgement" : "");
         var list = this.FindControl<ListBox>("PartList")!;
-        list.ItemsSource = d.Partitions.Select(p =>
-            $"#{p.Number}  {(p.DriveLetter is null ? "—" : p.DriveLetter + ":")}  {p.FileSystem,-6}  " +
-            $"{Core.Safety.SafetyPolicy.FormatBytes(p.SizeBytes),10}  off {p.OffsetBytes / 1024}K  {p.Label}" +
-            (p.IsSystem ? "  [system]" : "") + (p.IsBoot ? "  [boot]" : "")).ToList();
-        // keep parallel reference for actions
+        // Keep the chosen partition across re-scans (same number and offset).
+        var previous = Part();
+        list.ItemsSource = d.Partitions.Select(p => DescribePartition(p, d)).ToList();
+        // Rows are display strings; the parallel list on Tag maps the selection back (see Part()).
         list.Tag = d.Partitions;
-        // Rebind selection mapping: store partitions on Tag, resolve in Part()
-        this.FindControl<TextBlock>("PrivText")!.Text = vm.SupportsPrivilegedOps
-            ? (vm.IsAdmin ? "Running elevated — operations can execute." : "⚠ Not elevated: operations will fail until you restart as Administrator.")
-            : "Read-only backend (non-Windows): privileged operations are disabled here. On Windows all actions below execute for real.";
+        if (previous is not null)
+            list.SelectedIndex = d.Partitions.FindIndex(p => p.Number == previous.Number && p.OffsetBytes == previous.OffsetBytes);
+        this.FindControl<TextBlock>("PrivText")!.Text = vm.CanExecuteOperations
+            ? (vm.IsAdmin ? "Running elevated — confirmed operations execute for real." : "⚠ Not elevated: operations will fail until you restart as Administrator.")
+            : "Read-only backend: every action opens in preview mode — you see the exact commands, but nothing runs here. On Windows they execute after confirmation.";
+    }
+
+    private static string DescribePartition(PartitionInfo p, PhysicalDisk d)
+    {
+        var location = DiskReportExporter.Location(p);
+        var offset = p.OffsetBytes > 0 ? SafetyPolicy.FormatBytes(p.OffsetBytes) : "—";
+        // Partitions should start on a physical-sector (≥ 4 KiB) boundary; anything else costs performance.
+        var alignUnit = (ulong)Math.Max(4096, d.PhysicalSectorSize);
+        var misaligned = p.OffsetBytes > 0 && p.OffsetBytes % alignUnit != 0;
+        var usage = DiskReportExporter.DescribeUsage(p);
+        return $"#{p.Number}  {location}  {(p.FileSystem.Length > 0 ? p.FileSystem : "—"),-6}  " +
+               $"{SafetyPolicy.FormatBytes(p.SizeBytes),10}  at {offset}  {p.Label}" +
+               (p.FileSystem.Length == 0 && p.Type.Length > 0 ? $"  [{p.Type}]" : "") +
+               (usage.Length > 0 ? $"  · {usage}" : "") +
+               (p.IsSystem ? "  [system]" : "") + (p.IsBoot ? "  [boot]" : "") +
+               (misaligned ? "  ⚠ not 4K-aligned" : "");
     }
 
     // Resolve the selected partition via the Tag list (display strings are bound, not objects).
@@ -203,9 +230,9 @@ public partial class InspectorView : UserControl
         var ok = new Button { Content = "Continue", Classes = { "primary" } };
         ok.Click += async (_, __) =>
         {
-            var size = box.Text?.Trim() ?? "";
-            if (size.Length >= 2) { dlg.Close(); await onOk(size); }
-            else box.Watermark = "Enter a size like 50GB, 500MB";
+            var size = (box.Text?.Trim() ?? "").ToUpperInvariant();
+            if (Core.Safety.SafetyPolicy.IsValidSizeText(size)) { dlg.Close(); await onOk(size); }
+            else { box.Text = ""; box.Watermark = "Enter a size like 50GB, 500MB, 1.5TB"; }
         };
         dlg.Content = new StackPanel
         {
@@ -229,7 +256,7 @@ public partial class InspectorView : UserControl
         ok.Click += async (_, __) =>
         {
             var letter = box.Text?.Trim().ToUpperInvariant();
-            if (letter?.Length == 1 && char.IsLetter(letter[0])) { dlg.Close(); await onOk(letter); }
+            if (Core.Safety.SafetyPolicy.IsValidDriveLetter(letter)) { dlg.Close(); await onOk(letter!); }
             else box.Watermark = "Enter a single letter A–Z";
         };
         dlg.Content = new StackPanel

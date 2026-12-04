@@ -19,7 +19,8 @@ public static class ProcessRunner
         string arguments,
         string? stdin = null,
         int timeoutMs = 120_000,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        Encoding? outputEncoding = null)
     {
         var sw = Stopwatch.StartNew();
         var psi = new ProcessStartInfo
@@ -31,8 +32,8 @@ public static class ProcessRunner
             RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8,
+            StandardOutputEncoding = outputEncoding ?? Encoding.UTF8,
+            StandardErrorEncoding = outputEncoding ?? Encoding.UTF8,
         };
 
         using var proc = new Process { StartInfo = psi, EnableRaisingEvents = true };
@@ -62,15 +63,17 @@ public static class ProcessRunner
         }
 
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(timeoutMs);
+        cts.CancelAfter(timeoutMs); // -1 (Timeout.Infinite) = no time limit
         try
         {
             await proc.WaitForExitAsync(cts.Token);
         }
         catch (OperationCanceledException)
         {
-            try { proc.Kill(entireProcessTree: true); } catch { }
+            try { proc.Kill(entireProcessTree: true); } catch { /* already gone */ }
             sw.Stop();
+            // The caller cancelled (e.g. Ctrl+C): that is not a timeout — propagate it.
+            ct.ThrowIfCancellationRequested();
             return new ProcessRunResult { ExitCode = -1, StdOut = stdout.ToString(), StdErr = stderr.ToString() + "\n[TIMED OUT]", Duration = sw.Elapsed, TimedOut = true };
         }
 
@@ -84,28 +87,65 @@ public static class ProcessRunner
         };
     }
 
+    /// <summary>
+    /// Finds an executable on PATH, then in <paramref name="extraDirectories"/>
+    /// (e.g. <c>/usr/sbin</c>, which is often missing from a normal user's PATH).
+    /// Returns the full path, or null when it is not installed.
+    /// </summary>
+    public static string? FindExecutable(string name, params string[] extraDirectories)
+    {
+        var dirs = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
+            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+            .Concat(extraDirectories);
+        var candidates = OperatingSystem.IsWindows() ? new[] { name + ".exe", name } : new[] { name };
+        foreach (var dir in dirs)
+            foreach (var file in candidates)
+            {
+                try
+                {
+                    var full = Path.Combine(dir, file);
+                    if (File.Exists(full)) return full;
+                }
+                catch (ArgumentException) { /* malformed PATH entry */ }
+            }
+        return null;
+    }
+
+    /// <summary>
+    /// The PowerShell to run storage scripts with. On Windows an absolute path —
+    /// inbox Windows PowerShell 5.1, else PowerShell 7 under Program Files — never a
+    /// bare name: an elevated process resolving “powershell”/“pwsh” through PATH could
+    /// run a planted executable from a user-writable folder. No probe process is
+    /// started, so this is cheap enough to call on the UI thread.
+    /// </summary>
     public static string FindPowerShell()
     {
-        foreach (var candidate in new[] { "pwsh", "powershell" })
+        if (OperatingSystem.IsWindows())
         {
-            try
-            {
-                var psi = new ProcessStartInfo
-                {
-                    FileName = candidate,
-                    Arguments = "-NoProfile -Command \"$PSVersionTable.PSVersion\"",
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                };
-                using var p = Process.Start(psi);
-                if (p is null) continue;
-                p.WaitForExit(5000);
-                if (p.ExitCode == 0) return candidate;
-            }
-            catch { /* try next */ }
+            var inbox = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
+            if (File.Exists(inbox)) return inbox;
+            var pwsh = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "PowerShell", "7", "pwsh.exe");
+            if (File.Exists(pwsh)) return pwsh;
         }
-        return "powershell";
+        return FindExecutable("pwsh") ?? FindExecutable("powershell") ?? "powershell";
+    }
+
+    private static readonly Lazy<string> PowerShellPath = new(FindPowerShell);
+
+    /// <summary>
+    /// Runs a PowerShell script passed with <c>-EncodedCommand</c>: there is no script
+    /// file another process could rewrite before it runs, and a Group-Policy
+    /// execution policy (e.g. AllSigned) cannot block it. A terminating error or
+    /// <c>throw</c> still ends the process with exit code 1. <paramref name="timeoutMs"/>
+    /// of -1 means no time limit.
+    /// </summary>
+    public static Task<ProcessRunResult> RunPowerShellAsync(string script, int timeoutMs, CancellationToken ct = default)
+    {
+        var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
+        if (encoded.Length > 30_000)
+            throw new ArgumentException("PowerShell script too long for -EncodedCommand.", nameof(script));
+        return RunAsync(PowerShellPath.Value,
+            $"-NoProfile -NonInteractive -OutputFormat Text -EncodedCommand {encoded}",
+            timeoutMs: timeoutMs, ct: ct);
     }
 }

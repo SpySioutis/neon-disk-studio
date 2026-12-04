@@ -13,6 +13,12 @@
           </StackPanel>
           <TextBlock Text="Accent" Classes="muted" FontSize="12" />
           <StackPanel Orientation="Horizontal" Spacing="8" x:Name="AccentPanel" />
+          <TextBlock x:Name="AppearanceText" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Show welcome tour" Classes="ghost" x:Name="TourBtn" />
+            <Button Content="Reset appearance" Classes="ghost" x:Name="ResetBtn" />
+          </StackPanel>
+          <TextBlock x:Name="SettingsPathText" Classes="muted" FontSize="11" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
       <Border Classes="neon-card">
@@ -31,7 +37,10 @@
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Content="Export TXT" Classes="ghost" x:Name="ExpTxt" />
             <Button Content="Export CSV" Classes="ghost" x:Name="ExpCsv" />
+            <Button Content="Export JSON" Classes="ghost" x:Name="ExpJson" />
           </StackPanel>
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                     Text="JSON is machine-readable (schemaVersion 1) — the same report the nds command line prints with `nds report --format json`." />
           <TextBlock x:Name="ExportPathText" Classes="muted" FontSize="12" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
@@ -41,7 +50,7 @@
           <TextBlock x:Name="PrivText" FontSize="12" TextWrapping="Wrap" />
           <Button Content="Restart as Administrator" Classes="ghost" x:Name="ElevateBtn" HorizontalAlignment="Left" />
           <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
-                     Text="Safety rules: no disk is ever pre-selected for destructive actions · the system disk is blocked from ordinary destructive workflows · every destructive action needs typed ERASE DISK confirmation · success is only reported when Windows confirms it." />
+                     Text="Safety rules: no disk is ever pre-selected for destructive actions · the system/boot disk needs an explicit acknowledgement · every destructive action needs typed ERASE DISK confirmation · every confirm dialog shows the exact commands · success is only reported when Windows confirms it." />
         </StackPanel>
       </Border>
       <Border Classes="neon-card">
